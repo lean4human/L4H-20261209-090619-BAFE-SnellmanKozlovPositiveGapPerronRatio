@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The family consisting of the empty face and all singletons has vector (1,n,0,…,0). The full simplex attains every binomial capacity.",
+      "clause": "proper-vectors",
+      "conclusion": "Finset.image retains each resulting vector once, so the count is of distinct f-vectors even when several complexes realize the same vector.",
+      "definitions": "Downward closure, the empty face and every singleton give exactly the complexes using all n vertices. The coordinate at k counts faces of cardinality k.",
+      "dependencies": "Finiteness uses the powersets of the finite vertex set and its face set. Formula (2) uses sets of vectors and thus agrees with deduplication.",
+      "hypotheses": "The vertex count is positive under n ≥ 4. The complex conditions specify the carrier on which the universal ratio question is formed.",
+      "nonvacuity": "Those two explicit families belong to the carrier at n = 4 and at every larger n, so the transfer samples an inhabited set.",
+      "quantifiers": "At each fixed admissible n, the finite enumeration ranges over every family of subsets of the n labels, then over its resulting count vector.",
+      "scope_and_credit": "Snellman defines S_n in Part III §1.1, p. 3. The carrier represents proper quotient Hilbert functions at rank one.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The cap is included by the range of size cap plus one. The empty-face and singleton coordinates are forced to be 1 and n, respectively.",
+      "clause": "lattice-vectors",
+      "conclusion": "The chain describes the real hull, so restricting to these integer tuples gives precisely L_n. The explicit binomial bounds already follow from the chain.",
+      "definitions": "The two fixed coordinates and the antitone binomial-normalized ratios are the inequalities of Proposition 2 at dilation factor one.",
+      "dependencies": "Part III §1.1 identifies Koz(n) with conv(S_n). Proposition 2 and (14) on p. 8 identify its real chain; positivity gives coordinate bounds.",
+      "hypotheses": "All binomial capacities are positive for 0 ≤ k ≤ n, and n ≥ 4 supplies the index of degree one. Naturals impose coordinate nonnegativity.",
+      "nonvacuity": "Every skeleton with at least the singleton level lies in the chain, including the full vector and the singleton-only vector.",
+      "quantifiers": "For each n in scope the finite coordinate product enumerates the lattice points at every degree from zero through n.",
+      "scope_and_credit": "Snellman's Proposition 2 supplies the hull description. The finite Lean enumeration represents lattice points of this rank-one hull.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The singleton-only vector has top 1 and the full vector has top n. The void-vector sentinel is outside the two carriers.",
+      "clause": "top-degree",
+      "conclusion": "The incoming top degree determines the column in both matrices. The maximum is integer-valued to allow the formal auxiliary state −1.",
+      "definitions": "The maximum of the indices with a positive coordinate is exactly top in (16), since the capacity dividing each coordinate is positive.",
+      "dependencies": "Positive binomial capacities identify occupied normalized and unnormalized coordinates. The fixed singleton coordinate ensures an actual maximum.",
+      "hypotheses": "Both carriers have coordinate one equal to positive n, so the occupied set is nonempty wherever a transfer counts the vector.",
+      "nonvacuity": "Each degree k from 1 through n occurs as the top of the full k-skeleton on [n], so every positive-degree column has an eligible vector.",
+      "quantifiers": "The statistic applies to each vector counted by either transfer, over all coordinates k with 0 ≤ k ≤ n.",
+      "scope_and_credit": "Part III p. 8, Eq. (16), defines top. The extra zero columns of the full proper transfer do not change its spectral radius.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The singleton-only vector first misses degree two for n ≥ 4. The full simplex has last full degree n and thus first deficiency n+1.",
+      "clause": "initial-degree",
+      "conclusion": "The minimum filter yields the first deficiency used in the strict transition test. When no coordinate is deficient, both formulas give n+1.",
+      "definitions": "Because the normalized ratios are antitone with initial value one, the first coordinate below its capacity is exactly one plus the last full degree.",
+      "dependencies": "Part III p. 8, Eqs. (15)–(17), give full-up-to and initial degree. Proposition 2 gives the chain also for the proper vectors.",
+      "hypotheses": "Both carriers are bounded by their binomial capacities, and degrees zero and one are full. The full-prefix interpretation follows from the normalized chain.",
+      "nonvacuity": "The carriers include both a vector of first deficiency two and one with the sentinel, so both branches of the statistic occur.",
+      "quantifiers": "The least deficiency is taken over all face cardinalities for each proper or lattice count vector at fixed n.",
+      "scope_and_credit": "Snellman relates the statistic to the initial degree of the ideal and uses the same convention when transferring lattice points.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "No vector has top −1 or 0, so those columns vanish. The resulting block upper triangular form only adds two zero eigenvalues.",
+      "clause": "proper-transfer",
+      "conclusion": "This constructs T′ from the S_n counts with two auxiliary states. Its positive-degree block has the same spectral radius as the full matrix.",
+      "definitions": "The sum type indexes −1 and 0 on the left and degrees 1 through n on the right. Each entry counts incoming proper vectors of top degree b.",
+      "dependencies": "Part III Definition 5 and §6.2 describe the same strict test and the construction of T′ from counts on S_n, with the transfer product cited from Part II.",
+      "hypotheses": "The row degree a is the predecessor top. The incoming vector is admitted exactly when a is strictly below its initial degree plus the fixed gap.",
+      "nonvacuity": "The full simplex has initial degree n+1 and enters column n from every row for the admissible gaps. In particular the positive-degree block contains a loop.",
+      "quantifiers": "For every n and δ in scope, each ordered pair of states from −1 through n gives one proper transfer entry.",
+      "scope_and_credit": "Snellman's proper count uses the vectors with every vertex, as specified in Part III §1.1. The frozen indexing retains the two auxiliary degrees.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At δ = 1 the strict test excludes equality. The full simplex in column n still qualifies for every row because its initial degree is n+1.",
+      "clause": "lattice-transfer",
+      "conclusion": "The code counts precisely the x in L_n with incoming top b and indeg(x)+δ > a, the cardinality in Eq. (42).",
+      "definitions": "The two Fin n indices are incremented by one. The resulting degrees are exactly 1 through n, and the filter counts incoming lattice vectors.",
+      "dependencies": "Part III §6.2, Eq. (42), fixes both the entry rule and indexing, and Corollary 33 uses this matrix to count chained lattice points.",
+      "hypotheses": "The lattice enumeration uses the proof of n ≥ 1 obtained from a valid row index. The strict threshold involves the predecessor row degree.",
+      "nonvacuity": "The full simplex contributes a positive diagonal entry at state n. The positive-degree state space is inhabited at all admissible n.",
+      "quantifiers": "For every n and δ in scope, every ordered pair of positive degrees up to n gives an entry of the lattice transfer.",
+      "scope_and_credit": "Snellman derived the lattice transfer product in Part III, Corollary 33. This is the denominator-side transfer in Observation 22.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The minimum pair n = 4, δ = 1 is included. The independent lower bounds leave all larger n and gaps in scope, including saturated transfers.",
+      "clause": "strict-ratio",
+      "conclusion": "The conjunction fixes positive denominator and proper-over-lattice ratio strictly less than one. Positivity makes this equivalent to the strict order of radii.",
+      "definitions": "The two entrywise complex casts compute complex matrix spectral radii. The radii are finite and their ENNReal.toReal values give the real Perron roots.",
+      "dependencies": "The paper supplies the proper and lattice transfer products. Perron–Frobenius for finite nonnegative matrices identifies each Perron root with its complex spectral radius.",
+      "hypotheses": "The inputs satisfy n ≥ 4 and δ ≥ 1. The full-simplex loop in the nonnegative lattice matrix then guarantees positivity of its Perron root.",
+      "nonvacuity": "Both sides count the full simplex on their diagonals. Nonnegative finite matrices with this loop have a strictly positive spectral radius.",
+      "quantifiers": "One universal quantifier ranges over n and δ independently. The bounds n ≥ 4 and δ ≥ 1 describe exactly the admissible integers in §10 item 2.",
+      "scope_and_credit": "Snellman expressly asks the ratio clause in Part III §10 item 2, p. 52. Observation 22 reports computation for n ≤ 7. TrureTuring supplies the general proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f59f0cfc7a6950c0da8d627c7084ab54a1db54bef5bb6f57c0fd1759d59a5be3",
+  "repository": "lean4human/L4H-20261209-090619-BAFE-SnellmanKozlovPositiveGapPerronRatio",
+  "reviewer_operation": "site-review-voo9kcd-U12urNgkaTtnyUk22QKNY_JRIHZJz9u9SZY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript specifies both finite vector carriers, both degree statistics, the ordered transition test, the two index sets, the complex spectral radii, and the positive denominator and strict ratio for every n ≥ 4 and δ ≥ 1. Part III §1.1 and Proposition 2 identify the carriers, Eqs. (15)–(17) give the statistics, and Definition 5 and Eq. (42) fix the orientation and strict transition threshold. The proper transfer's two auxiliary states contribute only zero eigenvalues, so they preserve the ratio used in Observation 22. A full-simplex loop guarantees the lattice denominator is positive, and finite-dimensional Perron–Frobenius identifies the complex spectral radius with the nonnegative Perron root. The source question is exactly the ratio clause in §10 item 2. Its neighboring asymptotic and equal-shift questions have different conclusions.",
+  "source_digest": "aefc3eb5639f6359de4fea8678cfe4d2c501140d8c59613ed2b1ba0a1dfed370",
+  "target_id": "proposition"
+}
