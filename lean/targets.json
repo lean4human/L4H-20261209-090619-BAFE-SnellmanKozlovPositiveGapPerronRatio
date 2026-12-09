@@ -24,6 +24,30 @@
           "value": "固定顶点数和正间距后，两套转移矩阵的 Perron 根给出这些复形对应的 Hilbert 函数计数和格点计数随秩增长的指数速率。比值严格小于 1 蕴含格点中可实现为 Hilbert 函数的比例按几何速度衰减。"
         }
       },
+      "review": {
+        "boundary_cases": "The quantifiers include n = 4 and δ = 1. The full vector uses the first-deficiency sentinel n+1. Degrees −1 and 0 add only zero eigenvalues on the proper side.",
+        "correspondence": {
+          "conclusion": "The spectral radius of the proper transfer divided by that of the lattice transfer is strictly below one. The frozen statement includes the positivity needed for the real denominator.",
+          "correspondence": "Finite images of proper complexes produce distinct vectors, and the normalized chain enumerates the integer points of their hull. Rows give predecessor top and columns give incoming top. The first deficiency plus δ gives the strict test, and complex spectral radii yield the two Perron roots.",
+          "definitions": "Part III §1.1 and Proposition 2 define the proper vectors and their convex hull. Equations (15)–(17) define the degree statistics. Equation (42) gives the lattice transfer and explicitly describes the parallel construction of Part II's proper transfer from S_n.",
+          "hypotheses": "The ground-set size is any integer n ≥ 4 and the gap is any integer δ ≥ 1, constant across the transfer product for each chosen pair. Naturals with these bounds describe the same pairs.",
+          "reviewer": "site-review-voo9kcd-U12urNgkaTtnyUk22QKNY_JRIHZJz9u9SZY",
+          "scope": "This is the entire universal ratio clause. The rank-one limit and its rate, the equal-shift polynomial and divisibility, and the rank-two fill minimizer are independently stated questions.",
+          "source_statement": "Jan Snellman, arXiv:2611.26110v1, §10 item 2, p. 52, the Perron-root ratio clause, referring to Observation 22, p. 22."
+        },
+        "dependencies": "This correspondence uses Part III §1.1, Proposition 2, Eqs. (15)–(17), Definition 5, Observation 22, and Eq. (42) with Corollary 33. The frozen Lean definitions use Mathlib's finite sets, matrices and complex spectral radius.",
+        "domains": "The two variables are natural numbers with the stated bounds. Both count carriers are finite, and the spectra are taken over ℂ, with the finite radii interpreted as real numbers.",
+        "evidence": {
+          "audit_sha256": "210038c8db42e8175960282e165827603d632834678643bbb972a85d7d601df7",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f59f0cfc7a6950c0da8d627c7084ab54a1db54bef5bb6f57c0fd1759d59a5be3"
+        },
+        "nonvacuity": "The singleton-only and full-simplex vectors occur for every n in scope. The full simplex gives a positive lattice diagonal entry at degree n, hence a positive radius by nonnegativity.",
+        "preparer": "site-publication-a3218ab87c7283e74932decec1e378f77eaffdae",
+        "reviewer": "site-review-voo9kcd-U12urNgkaTtnyUk22QKNY_JRIHZJz9u9SZY",
+        "source_sha256": "aefc3eb5639f6359de4fea8678cfe4d2c501140d8c59613ed2b1ba0a1dfed370",
+        "target_digest": "28f10eca1b87c736e4a4b3c5ce939291995b28cec32b2939a1c37450ef6224b3"
+      },
       "source": {
         "authors": [
           "Jan Snellman"
@@ -34,7 +58,7 @@
         "revision": "a3218ab87c7283e74932decec1e378f77eaffdae",
         "sha256": "aefc3eb5639f6359de4fea8678cfe4d2c501140d8c59613ed2b1ba0a1dfed370"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "28f10eca1b87c736e4a4b3c5ce939291995b28cec32b2939a1c37450ef6224b3"
     }
   }
