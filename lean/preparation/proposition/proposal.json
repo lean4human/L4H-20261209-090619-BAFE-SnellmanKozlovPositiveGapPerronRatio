@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $S_n$ be the set of distinct $f$-vectors of simplicial complexes on $[n]$ that contain the empty face and every singleton. The coordinate $f_k$ counts the faces of cardinality $k$. Let $L_n=\\operatorname{conv}_{\\mathbb R}(S_n)\\cap\\mathbb Z^{n+1}$.",
+      "id": "proper-vectors",
+      "lean_fragment": "abbrev SnellmanKozlov.FVector (n : ℕ) := Fin (n + 1) → ℕ\n\nopen SnellmanKozlov\n\n/-- Count faces in each degree, including the empty face in degree zero. -/\ndef SnellmanKozlov.faceCounts {n : ℕ} (faces : Finset (Finset (Fin n))) : FVector n :=\n  fun k => (faces.filter fun face => face.card = k.val).card\n\n/-- Proper complexes are downsets containing the empty face and every singleton. -/\nnoncomputable def SnellmanKozlov.properVectors (n : ℕ) : Finset (FVector n) := by\n  classical\n  exact ((Finset.univ : Finset (Finset (Finset (Fin n)))).filter fun faces =>\n    (∀ ⦃face subface : Finset (Fin n)⦄, face ∈ faces → subface ⊆ face → subface ∈ faces) ∧\n    ∅ ∈ faces ∧ (∀ v : Fin n, {v} ∈ faces)).image faceCounts",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The number of vertices $n$ and the constant gap $\\delta$ are natural numbers with $n\\ge4$ and $\\delta\\ge1$. Matrices count distinct vectors. The row is the predecessor degree and the column is the incoming degree. The Lean lattice carrier uses the equivalent inequalities $1=\\mu_0=\\mu_1\\ge\\mu_2\\ge\\cdots\\ge\\mu_n\\ge0$ of Proposition 2, with $\\mu_k=f_k/\\binom nk$.",
+      "id": "lattice-vectors",
+      "lean_fragment": "/-- The binomial interval and normalized chain describe the integer points of the\nreal convex hull of the proper vectors by Proposition 2. -/\nnoncomputable def SnellmanKozlov.latticeVectors {n : ℕ} (hn : 1 ≤ n) : Finset (FVector n) := by\n  classical\n  let one : Fin (n + 1) := ⟨1, by omega⟩\n  exact (Fintype.piFinset fun k : Fin (n + 1) => Finset.range (n.choose k.val + 1)).filter\n    fun f => (f 0 : ℝ) = 1 ∧ (f one : ℝ) = n ∧\n      Antitone (fun k : Fin (n + 1) => (f k : ℝ) / (n.choose k.val : ℝ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $f$ in either set, let $\\operatorname{top}(f)$ be its largest occupied degree and let $\\operatorname{indeg}(f)$ be the first degree $k$ with $f_k<\\binom nk$, using $n+1$ when every coordinate is full. Given a gap $\\delta$, define the proper transfer $P_{n,\\delta}$ on degrees $-1,0,1,\\ldots,n$ and the lattice transfer $B_{n,\\delta}$ on degrees $1,\\ldots,n$. In each matrix the entry in row $a$ and column $b$ is",
+      "id": "top-degree",
+      "lean_fragment": "/-- The greatest occupied degree, with sentinel −1 for the zero vector. -/\ndef SnellmanKozlov.top {n : ℕ} (f : FVector n) : ℤ :=\n  let occupied := Finset.univ.filter fun k : Fin (n + 1) => 0 < f k\n  if h : occupied.Nonempty then ((occupied.max' h).val : ℤ) else -1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $f$ in either set, let $\\operatorname{top}(f)$ be its largest occupied degree and let $\\operatorname{indeg}(f)$ be the first degree $k$ with $f_k<\\binom nk$, using $n+1$ when every coordinate is full. Given a gap $\\delta$, define the proper transfer $P_{n,\\delta}$ on degrees $-1,0,1,\\ldots,n$ and the lattice transfer $B_{n,\\delta}$ on degrees $1,\\ldots,n$. In each matrix the entry in row $a$ and column $b$ is",
+      "id": "initial-degree",
+      "lean_fragment": "/-- The first degree below the binomial capacity, with sentinel n+1 when all are full. -/\ndef SnellmanKozlov.indeg {n : ℕ} (f : FVector n) : ℕ :=\n  let deficient := Finset.univ.filter fun k : Fin (n + 1) => f k < n.choose k.val\n  if h : deficient.Nonempty then (deficient.min' h).val else n + 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $f$ in either set, let $\\operatorname{top}(f)$ be its largest occupied degree and let $\\operatorname{indeg}(f)$ be the first degree $k$ with $f_k<\\binom nk$, using $n+1$ when every coordinate is full. Given a gap $\\delta$, define the proper transfer $P_{n,\\delta}$ on degrees $-1,0,1,\\ldots,n$ and the lattice transfer $B_{n,\\delta}$ on degrees $1,\\ldots,n$. In each matrix the entry in row $a$ and column $b$ is\n$$\n\\#\\{f\\in X\\mid \\operatorname{top}(f)=b,\\ a<\\operatorname{indeg}(f)+\\delta\\},\n$$\nwhere $X=S_n$ for $P_{n,\\delta}$ and $X=L_n$ for $B_{n,\\delta}$. Write $\\rho$ for the spectral radius after casting the matrix entries to $\\mathbb C$.",
+      "id": "proper-transfer",
+      "lean_fragment": "/-- Index the proper transfer by degrees −1, 0, 1, …, n. -/\nnoncomputable def SnellmanKozlov.properTransfer (n δ : ℕ) :\n    Matrix (Fin 2 ⊕ Fin n) (Fin 2 ⊕ Fin n) ℕ :=\n  let degree : Fin 2 ⊕ Fin n → ℤ := Sum.elim (fun i => (i.val : ℤ) - 1)\n    (fun i => (i.val : ℤ) + 1)\n  Matrix.of fun i j => ((properVectors n).filter fun f =>\n    top f = degree j ∧ degree i < (indeg f : ℤ) + (δ : ℤ)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $f$ in either set, let $\\operatorname{top}(f)$ be its largest occupied degree and let $\\operatorname{indeg}(f)$ be the first degree $k$ with $f_k<\\binom nk$, using $n+1$ when every coordinate is full. Given a gap $\\delta$, define the proper transfer $P_{n,\\delta}$ on degrees $-1,0,1,\\ldots,n$ and the lattice transfer $B_{n,\\delta}$ on degrees $1,\\ldots,n$. In each matrix the entry in row $a$ and column $b$ is\n$$\n\\#\\{f\\in X\\mid \\operatorname{top}(f)=b,\\ a<\\operatorname{indeg}(f)+\\delta\\},\n$$\nwhere $X=S_n$ for $P_{n,\\delta}$ and $X=L_n$ for $B_{n,\\delta}$. Write $\\rho$ for the spectral radius after casting the matrix entries to $\\mathbb C$.",
+      "id": "lattice-transfer",
+      "lean_fragment": "/-- Index the lattice transfer by positive degrees 1, …, n as in equation (42). -/\nnoncomputable def SnellmanKozlov.latticeTransfer (n δ : ℕ) : Matrix (Fin n) (Fin n) ℕ :=\n  Matrix.of fun i j =>\n    let hn : 1 ≤ n := by have := i.isLt; omega\n    ((latticeVectors hn).filter fun f =>\n      top f = (j.val : ℤ) + 1 ∧ (i.val : ℤ) + 1 < (indeg f : ℤ) + (δ : ℤ)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every integer $n\\ge 4$ and every integer $\\delta\\ge1$, $\\rho(B_{n,\\delta})>0$ and\n$$\n\\frac{\\rho(P_{n,\\delta})}{\\rho(B_{n,\\delta})}<1.\n$$",
+      "id": "strict-ratio",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n δ : ℕ, 4 ≤ n → 1 ≤ δ →\n    let ρP := spectralRadius ℂ ((SnellmanKozlov.properTransfer n δ).map (fun k : ℕ => (k : ℂ)))\n    let ρL := spectralRadius ℂ ((SnellmanKozlov.latticeTransfer n δ).map (fun k : ℕ => (k : ℂ)))\n    0 < ρL.toReal ∧ ρP.toReal / ρL.toReal < 1",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a3218ab87c7283e74932decec1e378f77eaffdae",
+  "reading": {
+    "en": {
+      "contribution": "The target states positivity of the lattice denominator and the strict proper-to-lattice Perron-root ratio for every n ≥ 4 and every integer gap δ ≥ 1.",
+      "credit": "Jan Snellman posed the universal ratio question in arXiv:2611.26110v1, §10 item 2, p. 52. Observation 22 reports finite computations, and Corollary 33 gives the lattice transfer product. The fixed TrureTuring declaration proves the universal inequality.",
+      "motivation": "At fixed ground-set size and positive gap, the Perron roots give the exponential growth rates in rank of the proper and lattice counts. Their ratio controls geometric decay of the fill rate.",
+      "statement": "Let $S_n$ be the set of distinct $f$-vectors of simplicial complexes on $[n]$ that contain the empty face and every singleton. The coordinate $f_k$ counts the faces of cardinality $k$. Let $L_n=\\operatorname{conv}_{\\mathbb R}(S_n)\\cap\\mathbb Z^{n+1}$.\n\nFor $f$ in either set, let $\\operatorname{top}(f)$ be its largest occupied degree and let $\\operatorname{indeg}(f)$ be the first degree $k$ with $f_k<\\binom nk$, using $n+1$ when every coordinate is full. Given a gap $\\delta$, define the proper transfer $P_{n,\\delta}$ on degrees $-1,0,1,\\ldots,n$ and the lattice transfer $B_{n,\\delta}$ on degrees $1,\\ldots,n$. In each matrix the entry in row $a$ and column $b$ is\n$$\n\\#\\{f\\in X\\mid \\operatorname{top}(f)=b,\\ a<\\operatorname{indeg}(f)+\\delta\\},\n$$\nwhere $X=S_n$ for $P_{n,\\delta}$ and $X=L_n$ for $B_{n,\\delta}$. Write $\\rho$ for the spectral radius after casting the matrix entries to $\\mathbb C$.\n\nProve that for every integer $n\\ge 4$ and every integer $\\delta\\ge1$, $\\rho(B_{n,\\delta})>0$ and\n$$\n\\frac{\\rho(P_{n,\\delta})}{\\rho(B_{n,\\delta})}<1.\n$$",
+      "title": "Snellman’s positive-gap Perron-root ratio for Kozlov transfer matrices"
+    },
+    "zh": {
+      "contribution": "形式化要求对所有 n ≥ 4 和整数间距 δ ≥ 1，格点谱半径为正，且复形一侧的谱半径除以格点谱半径严格小于一。",
+      "credit": "Jan Snellman 在 arXiv:2611.26110v1 第 10 节第 2 项第 52 页提出一般比值问题。观察 22 提供有限计算，推论 33 给出格点转移乘积。固定的 TrureTuring 声明证明一般不等式。",
+      "motivation": "固定顶点数及正间距后，两套转移矩阵的 Perron 根给出计数随秩增长的指数速率。比值严格小于一意味着填充率按几何速度衰减。",
+      "statement": "设 $S_n$ 为顶点集 $[n]$ 上含空面和全部单点面的单纯复形所给出的不同 $f$ 向量的集合，其中 $f_k$ 计数恰含 $k$ 个顶点的面。设 $L_n=\\operatorname{conv}_{\\mathbb R}(S_n)\\cap\\mathbb Z^{n+1}$。\n\n对任一集合中的向量 $f$，记 $\\operatorname{top}(f)$ 为非零坐标的最高次数，记 $\\operatorname{indeg}(f)$ 为满足 $f_k<\\binom nk$ 的最小次数 $k$。若所有坐标均达到容量，则令 $\\operatorname{indeg}(f)=n+1$。给定间距 $\\delta$，由含全部顶点的复形得到的转移矩阵 $P_{n,\\delta}$ 的行列均由次数 $-1,0,1,\\ldots,n$ 索引，格点转移矩阵 $B_{n,\\delta}$ 的行列均由次数 $1,\\ldots,n$ 索引。两个矩阵的第 $a$ 行第 $b$ 列元素均为\n$$\n\\#\\{f\\in X\\mid \\operatorname{top}(f)=b,\\ a<\\operatorname{indeg}(f)+\\delta\\},\n$$\n其中 $P_{n,\\delta}$ 对应 $X=S_n$，$B_{n,\\delta}$ 对应 $X=L_n$。记 $\\rho$ 为将矩阵元素视为复数后得到的谱半径。\n\n证明对每个整数 $n\\ge4$ 和每个整数 $\\delta\\ge1$，$\\rho(B_{n,\\delta})>0$，并且\n$$\n\\frac{\\rho(P_{n,\\delta})}{\\rho(B_{n,\\delta})}<1.\n$$",
+      "title": "Snellman 的 Kozlov 转移矩阵正间距 Perron 根比值问题"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-090619-BAFE-SnellmanKozlovPositiveGapPerronRatio",
+  "review_scope": {
+    "boundary_cases": "The quantifiers include n = 4 and δ = 1. The full vector uses the first-deficiency sentinel n+1. Degrees −1 and 0 add only zero eigenvalues on the proper side.",
+    "correspondence": {
+      "conclusion": "The spectral radius of the proper transfer divided by that of the lattice transfer is strictly below one. The frozen statement includes the positivity needed for the real denominator.",
+      "correspondence": "Finite images of proper complexes produce distinct vectors, and the normalized chain enumerates the integer points of their hull. Rows give predecessor top and columns give incoming top. The first deficiency plus δ gives the strict test, and complex spectral radii yield the two Perron roots.",
+      "definitions": "Part III §1.1 and Proposition 2 define the proper vectors and their convex hull. Equations (15)–(17) define the degree statistics. Equation (42) gives the lattice transfer and explicitly describes the parallel construction of Part II's proper transfer from S_n.",
+      "hypotheses": "The ground-set size is any integer n ≥ 4 and the gap is any integer δ ≥ 1, constant across the transfer product for each chosen pair. Naturals with these bounds describe the same pairs.",
+      "reviewer": "site-review-voo9kcd-U12urNgkaTtnyUk22QKNY_JRIHZJz9u9SZY",
+      "scope": "This is the entire universal ratio clause. The rank-one limit and its rate, the equal-shift polynomial and divisibility, and the rank-two fill minimizer are independently stated questions.",
+      "source_statement": "Jan Snellman, arXiv:2611.26110v1, §10 item 2, p. 52, the Perron-root ratio clause, referring to Observation 22, p. 22."
+    },
+    "dependencies": "This correspondence uses Part III §1.1, Proposition 2, Eqs. (15)–(17), Definition 5, Observation 22, and Eq. (42) with Corollary 33. The frozen Lean definitions use Mathlib's finite sets, matrices and complex spectral radius.",
+    "domains": "The two variables are natural numbers with the stated bounds. Both count carriers are finite, and the spectra are taken over ℂ, with the finite radii interpreted as real numbers.",
+    "nonvacuity": "The singleton-only and full-simplex vectors occur for every n in scope. The full simplex gives a positive lattice diagonal entry at degree n, hence a positive radius by nonnegativity.",
+    "preparer": "site-publication-a3218ab87c7283e74932decec1e378f77eaffdae",
+    "reviewer": "site-review-voo9kcd-U12urNgkaTtnyUk22QKNY_JRIHZJz9u9SZY",
+    "source_sha256": "aefc3eb5639f6359de4fea8678cfe4d2c501140d8c59613ed2b1ba0a1dfed370",
+    "target_digest": "28f10eca1b87c736e4a4b3c5ce939291995b28cec32b2939a1c37450ef6224b3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jan Snellman"
+    ],
+    "locator": "§10, item 2 (Fill rates), p. 52, Perron-root ratio clause. Observation 22, §4.3, p. 22.",
+    "path": "README.md",
+    "prior_credit": "Jan Snellman obtained the transfer product formulas in Part II, Theorem 41, and Part III, Corollary 33, and recorded the ratio for n ≤ 7 by computation in Part III, Observation 22.",
+    "revision": "a3218ab87c7283e74932decec1e378f77eaffdae",
+    "sha256": "aefc3eb5639f6359de4fea8678cfe4d2c501140d8c59613ed2b1ba0a1dfed370"
+  },
+  "source_digest": "aefc3eb5639f6359de4fea8678cfe4d2c501140d8c59613ed2b1ba0a1dfed370",
+  "sources": {
+    "README.md": {
+      "sha256": "aefc3eb5639f6359de4fea8678cfe4d2c501140d8c59613ed2b1ba0a1dfed370"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Complex.Basic\nimport Mathlib.Analysis.Normed.Algebra.Spectrum\nimport Mathlib.Data.Finset.Max\nimport Mathlib.Data.Fintype.Pi\nimport Mathlib.Data.Fintype.Powerset\nimport Mathlib.Data.Fintype.Sum\nimport Mathlib.Data.Matrix.Mul\nimport Mathlib.Data.Nat.Choose.Basic\n\nopen scoped ENNReal\n\nabbrev SnellmanKozlov.FVector (n : ℕ) := Fin (n + 1) → ℕ\n\nopen SnellmanKozlov\n\n/-- Count faces in each degree, including the empty face in degree zero. -/\ndef SnellmanKozlov.faceCounts {n : ℕ} (faces : Finset (Finset (Fin n))) : FVector n :=\n  fun k => (faces.filter fun face => face.card = k.val).card\n\n/-- Proper complexes are downsets containing the empty face and every singleton. -/\nnoncomputable def SnellmanKozlov.properVectors (n : ℕ) : Finset (FVector n) := by\n  classical\n  exact ((Finset.univ : Finset (Finset (Finset (Fin n)))).filter fun faces =>\n    (∀ ⦃face subface : Finset (Fin n)⦄, face ∈ faces → subface ⊆ face → subface ∈ faces) ∧\n    ∅ ∈ faces ∧ (∀ v : Fin n, {v} ∈ faces)).image faceCounts\n\n/-- The binomial interval and normalized chain describe the integer points of the\nreal convex hull of the proper vectors by Proposition 2. -/\nnoncomputable def SnellmanKozlov.latticeVectors {n : ℕ} (hn : 1 ≤ n) : Finset (FVector n) := by\n  classical\n  let one : Fin (n + 1) := ⟨1, by omega⟩\n  exact (Fintype.piFinset fun k : Fin (n + 1) => Finset.range (n.choose k.val + 1)).filter\n    fun f => (f 0 : ℝ) = 1 ∧ (f one : ℝ) = n ∧\n      Antitone (fun k : Fin (n + 1) => (f k : ℝ) / (n.choose k.val : ℝ))\n\n/-- The greatest occupied degree, with sentinel −1 for the zero vector. -/\ndef SnellmanKozlov.top {n : ℕ} (f : FVector n) : ℤ :=\n  let occupied := Finset.univ.filter fun k : Fin (n + 1) => 0 < f k\n  if h : occupied.Nonempty then ((occupied.max' h).val : ℤ) else -1\n\n/-- The first degree below the binomial capacity, with sentinel n+1 when all are full. -/\ndef SnellmanKozlov.indeg {n : ℕ} (f : FVector n) : ℕ :=\n  let deficient := Finset.univ.filter fun k : Fin (n + 1) => f k < n.choose k.val\n  if h : deficient.Nonempty then (deficient.min' h).val else n + 1\n\n/-- Index the proper transfer by degrees −1, 0, 1, …, n. -/\nnoncomputable def SnellmanKozlov.properTransfer (n δ : ℕ) :\n    Matrix (Fin 2 ⊕ Fin n) (Fin 2 ⊕ Fin n) ℕ :=\n  let degree : Fin 2 ⊕ Fin n → ℤ := Sum.elim (fun i => (i.val : ℤ) - 1)\n    (fun i => (i.val : ℤ) + 1)\n  Matrix.of fun i j => ((properVectors n).filter fun f =>\n    top f = degree j ∧ degree i < (indeg f : ℤ) + (δ : ℤ)).card\n\n/-- Index the lattice transfer by positive degrees 1, …, n as in equation (42). -/\nnoncomputable def SnellmanKozlov.latticeTransfer (n δ : ℕ) : Matrix (Fin n) (Fin n) ℕ :=\n  Matrix.of fun i j =>\n    let hn : 1 ≤ n := by have := i.isLt; omega\n    ((latticeVectors hn).filter fun f =>\n      top f = (j.val : ℤ) + 1 ∧ (i.val : ℤ) + 1 < (indeg f : ℤ) + (δ : ℤ)).card\n\ndef wishpool_target_prop : Prop :=\n  ∀ n δ : ℕ, 4 ≤ n → 1 ≤ δ →\n    let ρP := spectralRadius ℂ ((SnellmanKozlov.properTransfer n δ).map (fun k : ℕ => (k : ℂ)))\n    let ρL := spectralRadius ℂ ((SnellmanKozlov.latticeTransfer n δ).map (fun k : ℕ => (k : ℂ)))\n    0 < ρL.toReal ∧ ρP.toReal / ρL.toReal < 1\n",
+    "state": "preparing",
+    "target_digest": "28f10eca1b87c736e4a4b3c5ce939291995b28cec32b2939a1c37450ef6224b3"
+  },
+  "target_id": "proposition"
+}
